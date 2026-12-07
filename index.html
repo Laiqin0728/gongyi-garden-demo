@@ -52,8 +52,13 @@ body{
 .act{cursor:pointer}
 .act:hover{filter:brightness(1.06)}
 .act.tapped{pointer-events:none}
+/* 按钮质感：柔和投影（纯装饰，透明命中区不会产生阴影） */
+.act > rect{filter:drop-shadow(0 2px 3px rgba(48,72,40,.15))}
 /* 命中区：SVG 内用一个透明矩形扩大点击范围 */
 .hitpad{fill:transparent;cursor:pointer}
+/* 空气中的光尘：只做透明度呼吸，不做 transform，避免覆盖 SVG 定位 */
+.dust{animation:dustGlow 4.6s ease-in-out infinite}
+@keyframes dustGlow{0%,100%{opacity:.1}50%{opacity:.46}}
 
 /* 雾 */
 #fog2{transition:opacity 8s ease-out,transform 8s ease-out;transform-origin:195px 420px}
@@ -189,13 +194,22 @@ body{
         <stop offset="0%" stop-color="#7FBF4D"/>
         <stop offset="100%" stop-color="#4E9438"/>
       </linearGradient>
-      <!-- 土路渐变：中间亮、两侧暗，做出被踩实的路面层次 -->
-      <linearGradient id="roadGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#C7B083"/>
-        <stop offset="22%" stop-color="#E2D0A9"/>
-        <stop offset="55%" stop-color="#EDE0BE"/>
-        <stop offset="82%" stop-color="#E2D0A9"/>
-        <stop offset="100%" stop-color="#C7B083"/>
+      <!-- 土路渐变：按画布纵向取色，近处暖亮、远处淡入草地，做出被踩实的乡间小径 -->
+      <linearGradient id="roadGrad" x1="0" y1="862" x2="0" y2="536" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#E8D8B2"/>
+        <stop offset="48%" stop-color="#EADDBB"/>
+        <stop offset="100%" stop-color="#D7C8A6"/>
+      </linearGradient>
+      <!-- 草地柔光：让绿色背景不再是死板的平涂 -->
+      <linearGradient id="grassGrad" x1="0" y1="420" x2="0" y2="844" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#8CC45C"/>
+        <stop offset="55%" stop-color="#79B74E"/>
+        <stop offset="100%" stop-color="#64A442"/>
+      </linearGradient>
+      <!-- 幕5 草坡：上浅下深，避免一整块死板的深绿 -->
+      <linearGradient id="slopeGrad" x1="0" y1="356" x2="0" y2="524" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#79AC63"/>
+        <stop offset="100%" stop-color="#4E8B3C"/>
       </linearGradient>
       <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#4FC3E8"/>
@@ -342,27 +356,48 @@ body{
         <use href="#decBird" transform="translate(172,254) scale(.6)" opacity=".45"/>
       </g>
       <g class="reveal" id="r-hill">
-        <path d="M0 420 Q100 372 195 408 Q290 370 390 414 L390 844 L0 844 Z" fill="url(#hillGrad)"/>
+        <path d="M0 420 Q100 372 195 408 Q290 370 390 414 L390 844 L0 844 Z" fill="url(#grassGrad)"/>
         <path d="M0 500 Q90 462 195 494 Q300 456 390 496 L390 844 L0 844 Z" fill="#5FA540" opacity=".55"/>
       </g>
       <!-- 学堂 -->
       <g class="reveal" id="r-school">
         <rect x="26" y="440" width="86" height="82" rx="4" fill="#F5E6C8"/>
+        <rect x="26" y="440" width="86" height="82" rx="4" fill="none" stroke="#DBC8A3" stroke-width="1" opacity=".8"/>
         <path d="M18 442 L69 408 L120 442 Z" fill="#C1443B"/>
+        <path d="M18 442 L69 408 L120 442" fill="none" stroke="#9E352E" stroke-width="1.6" stroke-linejoin="round"/>
+        <g stroke="#D9685C" stroke-width="1" opacity=".45" fill="none">
+          <path d="M30 434 L69 412 L108 434 M42 428 L69 416 L96 428"/>
+        </g>
+        <rect x="16" y="440" width="106" height="5" rx="2" fill="#9E352E" opacity=".75"/>
         <rect x="38" y="466" width="18" height="22" rx="2" fill="#87CEEB"/>
         <rect x="66" y="466" width="18" height="22" rx="2" fill="#87CEEB"/>
+        <g stroke="#FDFBF3" stroke-width="1" opacity=".75" fill="none">
+          <path d="M47 466 L47 488 M38 477 L56 477 M75 466 L75 488 M66 477 L84 477"/>
+        </g>
         <rect x="56" y="494" width="26" height="28" rx="2" fill="#8B6B4A"/>
+        <circle cx="78" cy="509" r="1.6" fill="#FFD98A"/>
         <circle cx="69" cy="452" r="6" fill="#FFE08A" opacity=".9"/>
+        <rect x="26" y="518" width="86" height="4" fill="#5C8F6A" opacity=".26"/>
       </g>
       <!-- 小屋 -->
       <g class="reveal" id="r-house">
         <rect x="152" y="440" width="104" height="86" rx="4" fill="#F7EDD5"/>
+        <rect x="152" y="440" width="104" height="86" rx="4" fill="none" stroke="#DDCBA6" stroke-width="1" opacity=".8"/>
         <path d="M142 442 L204 398 L266 442 Z" fill="#8B6B4A"/>
+        <path d="M142 442 L204 398 L266 442" fill="none" stroke="#6E5238" stroke-width="1.8" stroke-linejoin="round"/>
+        <g stroke="#A5825B" stroke-width="1" opacity=".5" fill="none">
+          <path d="M156 434 L204 404 L252 434 M170 427 L204 410 L238 427 M184 420 L204 414 L224 420"/>
+        </g>
+        <rect x="140" y="440" width="128" height="5" rx="2" fill="#6E5238" opacity=".8"/>
         <rect x="166" y="464" width="20" height="24" rx="2" fill="#87CEEB"/>
         <rect x="222" y="464" width="20" height="24" rx="2" fill="#87CEEB"/>
+        <g stroke="#FDFBF3" stroke-width="1" opacity=".75" fill="none">
+          <path d="M176 464 L176 488 M166 476 L186 476 M232 464 L232 488 M222 476 L242 476"/>
+        </g>
         <rect x="192" y="492" width="26" height="34" rx="2" fill="#A66B3C"/>
-        <circle cx="205" cy="510" r="1.6" fill="#FFD98A"/>
+        <circle cx="205" cy="510" r="1.8" fill="#FFD98A"/>
         <rect x="236" y="488" width="14" height="38" fill="#C9B896"/>
+        <rect x="152" y="522" width="104" height="4" fill="#5C8F6A" opacity=".26"/>
       </g>
       <!-- 邮筒（绿色中国邮政） -->
       <g class="reveal" id="r-mail">
@@ -374,9 +409,14 @@ body{
         <rect x="299" y="474" width="3" height="14" fill="#8B6B4A"/>
         <path id="flag2" d="M302 476 L316 476 L316 484 L302 484 Z" fill="#F5A623" opacity="0"/>
       </g>
-      <!-- 小径 -->
+      <!-- 小径：雾散时先铺一层融入草地的柔和晕染，路面细节在 r-hub 里绘制 -->
       <g class="reveal" id="r-path">
-        <path d="M195 844 Q180 720 200 640 Q214 580 204 528 L228 528 Q220 590 232 640 Q246 720 250 844 Z" fill="#D9C9A3" opacity=".9"/>
+        <g fill="none" stroke="#4F8C39" stroke-linecap="round" opacity=".13" pointer-events="none">
+          <path d="M210 862 C204 782 208 728 210 676" stroke-width="94"/>
+          <path d="M210 676 C166 646 122 610 86 576" stroke-width="58"/>
+          <path d="M210 676 C208 630 208 584 206 540" stroke-width="50"/>
+          <path d="M210 676 C254 644 294 612 320 590" stroke-width="58"/>
+        </g>
       </g>
       <!-- 湿地 -->
       <g class="reveal" id="r-wet">
@@ -388,6 +428,14 @@ body{
       </g>
       <g class="deco" pointer-events="none">
         <rect width="390" height="844" fill="url(#decWarm)"/>
+        <!-- 空气里的光尘，缓慢明灭 -->
+        <g fill="#FFF8DC" class="dust">
+          <circle cx="72" cy="300" r="2.2"/><circle cx="318" cy="356" r="1.8"/>
+          <circle cx="140" cy="238" r="1.6"/><circle cx="262" cy="288" r="2"/>
+          <circle cx="38" cy="470" r="1.7"/><circle cx="348" cy="520" r="2.1"/>
+          <circle cx="196" cy="332" r="1.5"/><circle cx="96" cy="618" r="1.8"/>
+          <circle cx="286" cy="672" r="1.6"/><circle cx="54" cy="690" r="1.9"/>
+        </g>
         <g fill="#FFF6D8" opacity=".16"><ellipse cx="212" cy="704" rx="16" ry="5"/><ellipse cx="228" cy="762" rx="20" ry="6"/><ellipse cx="206" cy="812" rx="14" ry="4"/></g>
         <use href="#decBush" transform="translate(14,812) scale(1.1)"/>
         <use href="#decGrass" transform="translate(48,818)"/>
@@ -401,48 +449,75 @@ body{
       </g>
       <!-- 枢纽元素：雾散后直接显现，不再单独跳幕 -->
       <g class="reveal" id="r-hub">
-        <!-- 三叉路：路缘 → 路面 → 车辙 → 碎石 → 岔口石 → 路肩草，做出被踩实的土路 -->
-        <g>
-          <g fill="#BBA47C" opacity=".55">
-            <path d="M168 844 Q166 780 182 726 L200 690 Q191 640 200 596 L232 596 Q224 646 218 690 L236 726 Q254 782 250 844 Z"/>
-            <path d="M200 690 Q156 660 92 596 L116 578 Q174 630 218 660 Z"/>
-            <path d="M218 690 Q254 660 304 600 L320 622 Q266 672 230 704 Z"/>
+        <!-- 三叉乡间土路：圆润的踩实小径，近宽远窄，带草缘、碎石与岔口 -->
+        <g pointer-events="none">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 路缘：稍宽的暖褐，压出柔和边界，不与草地硬切 -->
+            <g stroke="#C7AC7E" opacity=".5">
+              <path d="M210 862 C204 782 208 728 210 676" stroke-width="72"/>
+              <path d="M210 676 C166 646 122 610 86 576" stroke-width="40"/>
+              <path d="M210 676 C208 630 208 584 206 540" stroke-width="36"/>
+              <path d="M210 676 C254 644 294 612 320 590" stroke-width="40"/>
+            </g>
+            <!-- 路面：按画布纵向渐变，近处暖亮、远处淡入草地 -->
+            <g stroke="url(#roadGrad)">
+              <path d="M210 862 C204 782 208 728 210 676" stroke-width="62"/>
+              <path d="M210 676 C166 646 122 610 86 576" stroke-width="32"/>
+              <path d="M210 676 C208 630 208 584 206 540" stroke-width="29"/>
+              <path d="M210 676 C254 644 294 612 320 590" stroke-width="32"/>
+            </g>
+            <!-- 主干中央一道极淡的踩痕，不做成公路标线 -->
+            <path d="M210 838 C206 778 209 730 210 694" stroke="#C1A67C" stroke-width="1.3" stroke-dasharray="3 12" opacity=".42"/>
           </g>
-          <g fill="url(#roadGrad)">
-            <path d="M172 844 Q170 780 186 726 L204 690 Q195 640 204 600 L228 600 Q220 646 214 690 L232 726 Q250 782 246 844 Z"/>
-            <path d="M204 690 Q160 660 96 600 L112 584 Q170 632 214 664 Z"/>
-            <path d="M214 690 Q250 660 300 604 L316 618 Q262 668 226 700 Z"/>
+          <!-- 岔口：一小块被踩实的圆形裸地 + 几粒碎石，替代突兀的圆点 -->
+          <ellipse cx="210" cy="676" rx="17" ry="12.5" fill="#E6D4AE" opacity=".9"/>
+          <ellipse cx="210" cy="676" rx="17" ry="12.5" fill="none" stroke="#BFA677" stroke-width="1" opacity=".4"/>
+          <g fill="#B49B72" opacity=".6">
+            <ellipse cx="202" cy="670" rx="2.6" ry="1.6"/><ellipse cx="219" cy="682" rx="2" ry="1.3"/>
+            <ellipse cx="196" cy="681" rx="1.8" ry="1.2"/>
           </g>
-          <g stroke="#C4AC81" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round" stroke-dasharray="4 7">
-            <path d="M210 836 Q208 780 216 726 Q210 660 216 606"/>
-            <path d="M120 596 Q168 636 206 672"/>
-            <path d="M232 680 Q268 644 306 610"/>
+          <!-- 沿路零星碎石 -->
+          <g fill="#B49B72" opacity=".52">
+            <ellipse cx="191" cy="792" rx="2.6" ry="1.6"/><ellipse cx="231" cy="764" rx="2" ry="1.3"/>
+            <ellipse cx="185" cy="728" rx="2.2" ry="1.4"/><ellipse cx="235" cy="714" rx="1.8" ry="1.2"/>
+            <ellipse cx="147" cy="620" rx="2.2" ry="1.4"/><ellipse cx="111" cy="593" rx="1.8" ry="1.2"/>
+            <ellipse cx="278" cy="630" rx="2.2" ry="1.4"/><ellipse cx="305" cy="603" rx="1.8" ry="1.2"/>
+            <ellipse cx="199" cy="594" rx="2" ry="1.3"/>
           </g>
-          <g fill="#B49B72" opacity=".7">
-            <ellipse cx="196" cy="778" rx="3" ry="1.8"/><ellipse cx="228" cy="742" rx="2.4" ry="1.5"/>
-            <ellipse cx="188" cy="700" rx="2.6" ry="1.6"/><ellipse cx="238" cy="700" rx="2" ry="1.4"/>
-            <ellipse cx="150" cy="622" rx="2.4" ry="1.5"/><ellipse cx="278" cy="628" rx="2.6" ry="1.6"/>
-          </g>
-          <circle cx="210" cy="690" r="7" fill="#C9B896" opacity=".85"/>
-          <circle cx="210" cy="690" r="7" fill="none" stroke="#A98E66" stroke-width="1" opacity=".6"/>
-          <g stroke="#5FA540" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8">
-            <path d="M168 760 q-4 -8 -2 -13 M170 760 q2 -9 7 -12"/>
-            <path d="M250 790 q4 -8 3 -13 M248 790 q-3 -8 -8 -11"/>
-            <path d="M108 596 q-6 -6 -6 -11 M112 592 q1 -8 6 -11"/>
-          </g>
+          <!-- 路肩草花 -->
+          <use href="#decGrass" transform="translate(158,798) scale(.78)"/>
+          <use href="#decGrass" transform="translate(258,782) scale(.72)"/>
+          <use href="#decDaisy" transform="translate(156,756) scale(.5)"/>
+          <use href="#decGrass" transform="translate(252,716) scale(.68)"/>
+          <use href="#decGrass" transform="translate(94,590) scale(.62)"/>
+          <use href="#decDaisy" transform="translate(324,602) scale(.5)"/>
+          <use href="#decGrass" transform="translate(178,550) scale(.58)"/>
+          <use href="#decGrass" transform="translate(238,552) scale(.58)"/>
         </g>
-        <!-- 左下角农田 -->
-        <path d="M8 700 Q70 686 132 700 L128 776 Q68 764 12 776 Z" fill="#9C7B4E"/>
-        <g stroke="#7A5F3A" stroke-width="2" opacity=".55" fill="none">
-          <path d="M18 716 Q68 706 122 716 M16 734 Q68 724 126 734 M15 752 Q68 742 127 752"/>
+        <!-- 左下角农田：田埂、垄沟与青苗 -->
+        <g pointer-events="none">
+          <path d="M4 704 Q70 688 132 702 L128 778 Q68 766 8 778 Z" fill="#A98254" opacity=".92"/>
+          <path d="M4 704 Q70 688 132 702 L128 778 Q68 766 8 778 Z" fill="none" stroke="#8A6A42" stroke-width="1.6" opacity=".45"/>
+          <g stroke="#C9A270" stroke-width="2.2" fill="none" opacity=".5" stroke-linecap="round">
+            <path d="M16 720 Q68 710 122 720 M14 738 Q68 728 126 738 M13 756 Q68 746 128 756"/>
+          </g>
+          <g stroke="#5FA540" stroke-width="1.5" fill="none" opacity=".7" stroke-linecap="round">
+            <path d="M30 714 q-3 -6 -1 -9 M30 714 q3 -6 6 -8"/>
+            <path d="M62 710 q-3 -6 -1 -9 M62 710 q3 -6 6 -8"/>
+            <path d="M96 714 q-3 -6 -1 -9 M96 714 q3 -6 6 -8"/>
+            <path d="M46 732 q-3 -6 -1 -9 M46 732 q3 -6 6 -8"/>
+            <path d="M82 732 q-3 -6 -1 -9 M82 732 q3 -6 6 -8"/>
+            <path d="M34 750 q-3 -6 -1 -9 M34 750 q3 -6 6 -8"/>
+            <path d="M102 750 q-3 -6 -1 -9 M102 750 q3 -6 6 -8"/>
+          </g>
         </g>
         <!-- 完成「种一片花」后，这块田里长出的红花（由 JS 按累计朵数渲染） -->
-        <g id="hubFlowers"></g>
+        <g id="hubFlowers" pointer-events="none"></g>
         <!-- 我的小屋标签：整体下移，避免压到房子底部（房子到 y≈526） -->
-        <rect x="146" y="540" width="112" height="28" rx="14" fill="#FDFBF3" opacity=".92" stroke="#D3D1C7" stroke-width=".8"/>
+        <rect x="146" y="540" width="112" height="28" rx="14" fill="#FDFBF3" opacity=".94" stroke="#D3D1C7" stroke-width=".8"/>
         <text x="202" y="558" text-anchor="middle" font-size="11" fill="#5F5E5A" font-weight="600">我的小屋</text>
         <!-- 文字板 -->
-        <rect x="22" y="120" width="346" height="112" rx="14" fill="#FDFBF3" opacity=".93"/>
+        <rect x="22" y="120" width="346" height="112" rx="14" fill="#FDFBF3" opacity=".95" stroke="#E3E0D4" stroke-width="1"/>
         <text id="s2text" x="195" y="152" text-anchor="middle" font-size="14" fill="#2C2C2A" font-family="PingFang SC,sans-serif"></text>
         <text x="195" y="212" text-anchor="middle" font-size="18" font-weight="600" fill="#2E6B3E">你想做点什么？</text>
       </g>
@@ -649,10 +724,12 @@ body{
     <!-- ===== 幕6 修路 ===== -->
     <g class="scene" id="s6">
       <rect width="390" height="844" fill="url(#skyGrad)"/>
-      <path d="M0 300 Q100 250 195 292 Q290 248 390 300 L390 470 L0 470 Z" fill="#7FAE76"/>
-      <path d="M0 360 Q90 320 195 356 Q300 316 390 360 L390 520 L0 520 Z" fill="#5C9446"/>
+      <path d="M0 300 Q100 250 195 292 Q290 248 390 300 L390 470 L0 470 Z" fill="#8FBE82"/>
+      <path d="M0 360 Q90 320 195 356 Q300 316 390 360 L390 520 L0 520 Z" fill="url(#slopeGrad)"/>
       <!-- 河 -->
       <path d="M0 520 Q195 500 390 524 L390 844 L0 844 Z" fill="url(#waterGrad)"/>
+      <!-- 水岸：一条柔和的浅草线，让水陆交界不生硬 -->
+      <path d="M0 520 Q195 500 390 524" stroke="#A9CF96" stroke-width="4" fill="none" opacity=".45"/>
       <g stroke="#FFFFFF" stroke-width="2" opacity=".25" fill="none">
         <path d="M30 620 q30 -8 60 0 M250 660 q30 -8 60 0 M120 740 q30 -8 60 0"/>
       </g>
@@ -772,12 +849,15 @@ body{
             <path d="M0 0 L-7 -9 L-7 0 Z" fill="#8B3A31"/>
           </g>
         </g>
-        <text id="s6doneT1" x="195" y="248" text-anchor="middle" font-size="13" fill="#2E6B3E"></text>
-        <text id="s6doneT2" x="195" y="270" text-anchor="middle" font-size="10" fill="#888780"></text>
+        <text id="s6doneT1" x="195" y="246" text-anchor="middle" font-size="13" fill="#2E6B3E"></text>
+        <text id="s6doneT2" x="195" y="268" text-anchor="middle" font-size="10" fill="#5F6E52"></text>
         <g class="act" id="roadRetryBtn" style="display:none">
           <rect x="115" y="292" width="160" height="38" rx="19" fill="#FDFBF3" stroke="#97C459" stroke-width="2"/>
           <text x="195" y="316" text-anchor="middle" font-size="12.5" fill="#27500A">↻ 再修一次</text>
         </g>
+        <!-- 五封信的引导小字：独立一行 + 浅色底衬，避免和上面两行挤在一起 -->
+        <rect id="s6doneT3bg" x="55" y="338" width="280" height="22" rx="11" fill="#FDFBF3" opacity=".72"/>
+        <text id="s6doneT3" x="195" y="353" text-anchor="middle" font-size="9.5" fill="#8A6A3C"></text>
         <g class="act" id="roadMailBtn" style="display:none">
           <rect x="95" y="600" width="200" height="46" rx="23" fill="#EEEDFE" stroke="#7F77DD" stroke-width="2"/>
           <text x="195" y="628" text-anchor="middle" font-size="14" fill="#3C3489">去看看邮筒 ▸</text>
@@ -876,12 +956,23 @@ body{
         <rect width="390" height="844" fill="url(#decGrain)" opacity=".5"/>
         <rect width="390" height="844" fill="url(#decVig)"/>
       </g>
-      <!-- 小屋与墙 -->
+      <!-- 小屋与墙：墙面留出 5 封信的位置（码头 / 铁路各一封） -->
       <g transform="translate(40,440)">
         <rect x="0" y="0" width="150" height="120" rx="4" fill="#F7EDD5"/>
+        <rect x="0" y="0" width="150" height="120" rx="4" fill="none" stroke="#DDCBA6" stroke-width="1" opacity=".8"/>
         <path d="M-8 2 L75 -40 L158 2 Z" fill="#8B6B4A"/>
-        <rect x="16" y="26" width="30" height="30" rx="2" fill="#87CEEB"/>
-        <rect x="102" y="26" width="30" height="60" rx="2" fill="#A66B3C"/>
+        <path d="M-8 2 L75 -40 L158 2" fill="none" stroke="#6E5238" stroke-width="1.8" stroke-linejoin="round"/>
+        <g stroke="#A5825B" stroke-width="1" opacity=".5" fill="none">
+          <path d="M4 -4 L75 -34 L146 -4 M20 -10 L75 -30 L130 -10"/>
+        </g>
+        <rect x="-10" y="0" width="170" height="5" rx="2" fill="#6E5238" opacity=".8"/>
+        <!-- 左上小窗 -->
+        <rect x="8" y="14" width="26" height="26" rx="2" fill="#87CEEB"/>
+        <g stroke="#FDFBF3" stroke-width="1" opacity=".75" fill="none"><path d="M21 14 L21 40 M8 27 L34 27"/></g>
+        <!-- 右下木门 -->
+        <rect x="120" y="58" width="26" height="58" rx="2" fill="#A66B3C"/>
+        <circle cx="140" cy="88" r="1.8" fill="#FFD98A"/>
+        <rect x="0" y="116" width="150" height="4" fill="#5C8F6A" opacity=".26"/>
         <g id="wallLetters"></g>
       </g>
       <!-- 邮筒 -->
@@ -898,8 +989,15 @@ body{
       </g>
       <!-- 收束文字 -->
       <g id="s8end" opacity="0" style="pointer-events:none">
-        <rect x="0" y="0" width="390" height="844" fill="#2E6B3E" opacity=".14"/>
-        <rect x="30" y="300" width="330" height="180" rx="16" fill="#FDFBF3" opacity=".96"/>
+        <rect x="0" y="0" width="390" height="844" fill="#2E6B3E" opacity=".22"/>
+        <rect x="32" y="304" width="330" height="180" rx="16" fill="#2E6B3E" opacity=".13"/>
+        <rect x="30" y="300" width="330" height="180" rx="16" fill="#FDFBF3" opacity=".97"/>
+        <rect x="30" y="300" width="330" height="180" rx="16" fill="none" stroke="#D8E4C8" stroke-width="1.2"/>
+        <!-- 一枚简笔信封，点题「五封信都到了」 -->
+        <g transform="translate(195,326)" opacity=".8">
+          <rect x="-11" y="-7" width="22" height="14" rx="2" fill="none" stroke="#97C459" stroke-width="1.2"/>
+          <path d="M-11 -7 L0 1 L11 -7" fill="none" stroke="#97C459" stroke-width="1.2"/>
+        </g>
         <text x="195" y="366" text-anchor="middle" font-size="17" font-weight="600" fill="#2E6B3E">路通了，灯亮着，</text>
         <text x="195" y="394" text-anchor="middle" font-size="17" font-weight="600" fill="#2E6B3E">有人在里面读书，世界正在变好。</text>
         <text x="195" y="418" text-anchor="middle" font-size="12" fill="#5F5E5A">你的世界，是你的年轮。</text>
@@ -970,7 +1068,7 @@ body{
 (function(){
 'use strict';
 
-/* ============ 四封信（方向 ↔ 信件 一一对应） ============ */
+/* ============ 五封信（码头与铁路各一封，共 5 封） ============ */
 const LETTERS = {
   garden:{subject:'你种的那一排，开了',
     body:'你春天种下的那一排，开得比旁边的晚几天。\n昨天有人路过，蹲下来看了很久，没摘。\n土是湿的。这两天下过雨，不用你浇。',
@@ -988,25 +1086,28 @@ const LETTERS = {
     body:'水位比去年高了半指。\n芦苇从东边那片漫过来，今年头一回漫到栈道口。\n翠鸟没见着。但听见了。',
     from:'巡护员'}
 };
-const KINDS = ['garden','road','school','nature'];
-function resolveLetter(kind){
-  // 修路可反复体验；信件按「首次完成」的类型锁定，避免重玩时已钉上的信内容漂移
-  if(kind==='road') return (state.roadLetterType||state.roadType)==='rail' ? 'roadRail' : 'roadBoat';
-  return kind;
-}
+/* 集齐这 5 封才算走完：garden / nature / school / roadBoat / roadRail */
+const LETTER_KEYS = ['garden','nature','school','roadBoat','roadRail'];
+/* 地图上的四个方向（按钮 ✓ 状态用；修路这一个方向对应两封信） */
+const DIRECTIONS = ['garden','road','school','nature'];
+/* 一封信号回写到哪个方向 */
+const DIR_OF = {garden:'garden', nature:'nature', school:'school', roadBoat:'road', roadRail:'road'};
+/* pinned / letterKind / readKind 现在直接存 LETTERS 的 key，信件天然独立 */
+function resolveLetter(kind){ return kind; }
 
 /* ============ 状态 ============ */
 const state = {
   scene: 1,
   done: {garden:false, road:false, school:false, nature:false},
-  pinned: [],
+  pinned: [],              // 已钉在墙上的信：LETTER_KEYS 中的 key
   hubRevealed: false,
   farmOpen:false, waterClear:false, bridgeBuilt:false,
   planted: [],            // 花园累计种下的花：[{x,y,s,c}]，可反复追加
   flowerCount: 5,          // 花园花朵总数（含初始 5 朵小红花）
   bookCount: 0,            // 学堂累计上架书籍数，可反复累加
   roadType: null,          // 本轮修路类型，可重选
-  roadLetterType: null,    // 首次完成时锁定，保证已寄出的信稳定
+  roadMailed: [],          // 已寄出信的修路类型 'boat'/'rail'，避免重复寄同一封
+  roadMailKind: null,      // 完成态「去看看邮筒」要拆的那一封信
   letterKind: null, readKind: null,
   audioOn:true, audioReady:false, bgmTimer:null
 };
@@ -1173,10 +1274,14 @@ $('s1hit').addEventListener('click',()=>{ if(state.scene===1 && $('s1tap').getAt
 function updateHub(){
   const map={garden:'e-garden',road:'e-road',school:'e-school',nature:'e-nature'};
   const label={garden:'种一片花',road:'修一条路',school:'进学堂',nature:'修复大自然'};
-  KINDS.forEach(k=>{
+  DIRECTIONS.forEach(k=>{
     const g=$(map[k]); if(!g) return;
     const t=g.querySelector('text');
-    if(t) t.textContent = state.done[k] ? '✓ '+label[k] : label[k];
+    // 修路方向有两封信，两封都钉上墙才打勾——按钮不勾就是在提示「还差一封」
+    const complete = k==='road'
+      ? (state.pinned.includes('roadBoat') && state.pinned.includes('roadRail'))
+      : state.done[k];
+    if(t) t.textContent = complete ? '✓ '+label[k] : label[k];
   });
   renderHubFlowers();
 }
@@ -1242,15 +1347,21 @@ $('e-mail').addEventListener('click',(e)=>{
 $('houseClose').addEventListener('click',()=>{ $('houseLayer').classList.remove('show'); });
 function openHouse(){
   const wall=$('houseWall'); wall.innerHTML='';
+  const total=LETTER_KEYS.length;
   if(state.pinned.length){
-    state.pinned.forEach(k=>{
+    state.pinned.forEach((k,i)=>{
       const d=document.createElement('div');
-      d.style.cssText='width:56px;height:70px;background:#FDFBF3;border:1px solid #D3D1C7;box-shadow:0 2px 5px rgba(0,0,0,.16);transform:rotate(3deg);display:flex;align-items:center;justify-content:center;font-size:9px;color:#5F5E5A;text-align:center;padding:5px;line-height:1.4;cursor:pointer';
+      d.style.cssText='width:48px;height:62px;background:#FDFBF3;border:1px solid #D3D1C7;box-shadow:0 2px 5px rgba(0,0,0,.16);transform:rotate('+(i%2?3:-3)+'deg);display:flex;align-items:center;justify-content:center;font-size:8px;color:#5F5E5A;text-align:center;padding:4px;line-height:1.4;cursor:pointer;position:relative';
       d.textContent = LETTERS[resolveLetter(k)].subject;
+      const pin=document.createElement('span');
+      pin.style.cssText='position:absolute;top:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#C1443B';
+      d.appendChild(pin);
       d.addEventListener('click',()=>{ $('houseLayer').classList.remove('show'); openLetter(k); });
       wall.appendChild(d);
     });
-    $('houseNote').textContent='墙上已经钉了 '+state.pinned.length+' 封信。';
+    $('houseNote').textContent = state.pinned.length>=total
+      ? '五封信都在墙上了。路通了，灯亮着。'
+      : '墙上钉了 '+state.pinned.length+' 封 / 共 '+total+' 封。码头和铁路各有一封。';
   } else {
     $('houseNote').textContent='墙还是空的。等你走完一段路，信会寄到这里。';
   }
@@ -1538,9 +1649,13 @@ $('pickRail').addEventListener('click',()=>pickRoad('rail'));
 })();
 
 function completeBridge(){
-  const repeat = state.done.road;                 // 是否为重复修路
+  const repeat = state.done.road;                 // 是否曾修过路
+  const type = state.roadType;                    // 'boat' | 'rail'
+  const letterKey = type==='rail' ? 'roadRail' : 'roadBoat';
+  const isNewLetter = !state.roadMailed.includes(type);
+  if(isNewLetter) state.roadMailed.push(type);   // 每种修法只寄一封信，重演不重复寄
   state.bridgeBuilt=true; state.done.road=true;
-  if(state.roadLetterType===null) state.roadLetterType=state.roadType;  // 首次锁定信件类型
+  state.roadMailKind = letterKey;
   const stone=$('looseStone');
   stone.style.pointerEvents='none';
   stone.style.transition='transform .35s cubic-bezier(.2,.8,.3,1)';
@@ -1550,12 +1665,13 @@ function completeBridge(){
   setTimeout(()=>{
     stone.style.display='none';
     $('s6done').setAttribute('opacity','1');
-    applyRoadDone(false, repeat);
+    applyRoadDone(false, repeat, isNewLetter);
   }, 500);
 }
-function applyRoadDone(skip, repeat){
+function applyRoadDone(skip, repeat, isNewLetter){
   clearS6Prompt();
-  const rail = state.roadType==='rail';
+  const rail = state.roadMailKind==='roadRail' || (!state.roadMailKind && state.roadType==='rail');
+  const bothMailed = state.roadMailed.includes('boat') && state.roadMailed.includes('rail');
   $('s6t1').textContent=''; $('s6t2').textContent='';
   $('s6board').style.display='none';
   $('notchHint').style.display='none';
@@ -1564,6 +1680,12 @@ function applyRoadDone(skip, repeat){
   $('roadChoiceBtns').style.display='none';
   $('s6doneT1').textContent = rail?'铁路通了，山货当天就能运出去。':'码头修好了，船能靠岸了。';
   $('s6doneT2').textContent = rail?'一条轨，把山和外面接上':'一条水路，把两岸接上';
+  // 明确告诉用户：码头与铁路各有一封信，换一种修法还能再收一封
+  $('s6doneT3').textContent = bothMailed
+    ? '码头和铁路的信都寄到了'
+    : (skip ? '码头 / 铁路各有一封信'
+       : (isNewLetter ? (rail?'再去修码头，还能收到另一封信':'再去修铁路，还能收到另一封信')
+                      : '这封信已经寄过了，换一种修法试试'));
   $('railLines').setAttribute('opacity', rail?'1':'0');
   const train=$('train'), boat=$('boat');
   // 只显示本轮对应的交通工具，避免另一辆残留在画外或误入画面
@@ -1597,10 +1719,14 @@ function applyRoadDone(skip, repeat){
   setTimeout(()=>{
     $('roadMailBtn').style.display='block';
     // 放到顶部，避免底部提示盖住刚靠岸的船 / 刚停下的火车
-    toast(repeat?'又通了一次。想换个修法，点「再修一次」。':'信已经寄出，去邮筒看看。', 5, 'top:92px');
+    const msg = isNewLetter
+      ? (repeat ? '另一封信也寄到了，去邮筒看看。' : '信已经寄出，去邮筒看看。')
+      : (bothMailed ? '两封信都寄过了。想再看动画，点「再修一次」。'
+                    : '这封信已经寄过了。换一种修法，还能收到另一封。');
+    toast(msg, 5, 'top:92px');
   }, 3600);
 }
-/* 再修一次：只重置本幕画面与选择，不影响已寄出的信与四封信集齐判定 */
+/* 再修一次：只重置本幕画面与选择，不影响已寄出的信与五封信集齐判定 */
 function retryRoad(){
   if(state.scene!==5) return;
   clearS6Prompt();
@@ -1608,7 +1734,7 @@ function retryRoad(){
   state.bridgeBuilt=false; state.roadType=null;
   const stone=$('looseStone');
   $('s6done').setAttribute('opacity','0');
-  $('s6doneT1').textContent=''; $('s6doneT2').textContent='';
+  $('s6doneT1').textContent=''; $('s6doneT2').textContent=''; $('s6doneT3').textContent='';
   $('railLines').setAttribute('opacity','0');
   $('roadMailBtn').style.display='none';
   $('roadRetryBtn').style.display='none';
@@ -1712,15 +1838,17 @@ function gotoMail(kind){
 }
 $('gardenMailBtn').addEventListener('click',()=>gotoMail('garden'));
 $('natureMailBtn').addEventListener('click',()=>gotoMail('nature'));
-$('roadMailBtn').addEventListener('click',()=>gotoMail('road'));
+/* 修路按本轮修法给信：码头 → 船靠上来了；铁路 → 第一趟车过去了 */
+$('roadMailBtn').addEventListener('click',()=>gotoMail(state.roadMailKind || (state.roadType==='rail'?'roadRail':'roadBoat')));
 $('toLetterBtn').addEventListener('click',()=>gotoMail('school'));
 
 function renderWall(){
   const wall=$('wallLetters'); if(!wall) return;
   wall.innerHTML='';
-  const slots=[[50,62],[78,64],[50,92],[78,94]];
+  // 墙上有 5 个钉位：上排 3 封、下排 2 封，正好放满五封信
+  const slots=[[40,16],[68,14],[96,18],[54,56],[82,54]];
   state.pinned.forEach((k,i)=>{
-    const p=slots[i%4];
+    const p=slots[i%slots.length];
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.setAttribute('transform',`rotate(${(i%2?4:-4)} ${p[0]+11} ${p[1]+14})`);
     g.innerHTML=`<rect x="${p[0]}" y="${p[1]}" width="22" height="28" rx="1" fill="#FDFBF3" stroke="#D3D1C7" stroke-width=".5"/>
@@ -1781,12 +1909,13 @@ $('pinLetterBtn').addEventListener('click',()=>{
   const re = kind && state.pinned.includes(kind);
   if(kind && !re){
     state.pinned.push(kind);
-    state.done[kind]=true;
+    state.done[DIR_OF[kind]]=true;
+    updateHub();
   }
   SFX.thud();
   $('letterOverlay').classList.remove('show');
   renderWall();
-  const all = KINDS.every(k=>state.pinned.includes(k));
+  const all = LETTER_KEYS.every(k=>state.pinned.includes(k));
   setTimeout(()=>{
     $('backHubBtn').style.display='block';
     $('backBtn').style.visibility='visible';
@@ -1796,7 +1925,8 @@ $('pinLetterBtn').addEventListener('click',()=>{
       $('s8end').setAttribute('opacity','1');
       $('muteBtn2Text').textContent = state.audioOn?'关闭音乐':'打开音乐';
     } else if(!re){
-      toast('信钉好了。还有别的方向可以去看看。', 7);
+      const left = LETTER_KEYS.length - state.pinned.length;
+      toast(left>0 ? '信钉好了，还差 '+left+' 封。' : '信钉好了。', 7);
     }
   }, 700);
 });
@@ -1808,7 +1938,7 @@ $('replayBtn').addEventListener('click',()=>{
   state.pinned=[]; state.hubRevealed=false;
   state.farmOpen=false; state.waterClear=false; state.bridgeBuilt=false;
   state.planted=[]; state.flowerCount=5; state.bookCount=0;
-  state.roadType=null; state.roadLetterType=null;
+  state.roadType=null; state.roadMailed=[]; state.roadMailKind=null;
   state.letterKind=null; state.readKind=null;
   $('letterOverlay').classList.remove('show');
   $('projectOverlay').classList.remove('show');
@@ -1858,7 +1988,7 @@ updateDots();
 initAudio();
 scene1();
 /* 仅供自动化测试用的调试句柄，不影响任何交互 */
-window.__dbg={state:state,go:go,scene5:scene5,applyRoadDone:applyRoadDone,showClearWorld:showClearWorld,resolveLetter:resolveLetter,openLetter:openLetter,openHouse:openHouse,completeBridge:completeBridge,scene7:scene7,renderWall:renderWall,pickRoad:pickRoad,retryRoad:retryRoad,renderHubFlowers:renderHubFlowers,renderBooks:renderBooks,updateHub:updateHub};
+window.__dbg={state:state,go:go,scene5:scene5,applyRoadDone:applyRoadDone,showClearWorld:showClearWorld,resolveLetter:resolveLetter,openLetter:openLetter,openHouse:openHouse,completeBridge:completeBridge,scene7:scene7,renderWall:renderWall,pickRoad:pickRoad,retryRoad:retryRoad,renderHubFlowers:renderHubFlowers,renderBooks:renderBooks,updateHub:updateHub,gotoMail:gotoMail,LETTERS:LETTERS,LETTER_KEYS:LETTER_KEYS,DIRECTIONS:DIRECTIONS,DIR_OF:DIR_OF};
 })();
 </script>
 </body>
